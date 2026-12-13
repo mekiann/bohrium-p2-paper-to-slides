@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0.1 — 2026-12-12
+
+- `assemble_result.py --contract-fields`: case `output_contract` fields
+  merged into result.json verbatim (SKILL Step 0/8 updated).
+- `extract_paper.py`: missing pdftotext no longer crashes — pypdf/
+  PyPDF2/PyMuPDF fallback, else clean `NO_TEXT_LAYER` exit 2.
+- `render_preview.py`: missing soffice/pdftoppm guarded (exit 2).
+
 ## v1.0 — 2026-12-11
 
 Initial release for Bohrium Period 2 `ppt-c7b80f0d`
