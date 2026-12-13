@@ -24,6 +24,9 @@ def main():
     ap.add_argument("--render-report")
     ap.add_argument("--deck", help="path/name of the .pptx deliverable")
     ap.add_argument("--run-log")
+    ap.add_argument("--contract-fields",
+                    help="JSON file with the case output_contract fields; "
+                         "keys preserved verbatim if not already present")
     ap.add_argument("--uncertainty", action="append", default=[])
     ap.add_argument("--limitation", action="append", default=[])
     ap.add_argument("--out", required=True)
@@ -92,6 +95,10 @@ def main():
         "change_record": ["Deck generated from outline.json by "
                           "scripts/build_pptx.py; see build_report.json."],
     }
+    contract = load(a.contract_fields)
+    if contract:
+        for k, v in contract.items():
+            result.setdefault(k, v)
     Path(a.out).write_text(json.dumps(result, ensure_ascii=False, indent=2),
                            encoding="utf-8")
     print(f"OK result.json status={result['status']} slides={len(slides)}")
