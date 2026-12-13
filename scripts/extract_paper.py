@@ -27,12 +27,30 @@ HEADING_RE = re.compile(
 
 
 def extract_pdf(path: Path) -> str:
-    r = subprocess.run(["pdftotext", "-layout", str(path), "-"],
-                       capture_output=True, text=True)
-    if r.returncode != 0:
-        print(f"NO_TEXT_LAYER pdftotext failed: {r.stderr.strip()[:200]}")
-        sys.exit(2)
-    return r.stdout
+    try:
+        r = subprocess.run(["pdftotext", "-layout", str(path), "-"],
+                           capture_output=True, text=True)
+        if r.returncode == 0:
+            return r.stdout
+        err = r.stderr.strip()[:200]
+    except OSError:
+        err = "pdftotext not installed"
+    # Fallbacks if poppler is absent: pypdf / PyPDF2 / PyMuPDF, if present.
+    for mod in ("pypdf", "PyPDF2"):
+        try:
+            reader = __import__(mod).PdfReader(str(path))
+            return "\f".join((pg.extract_text() or "") for pg in reader.pages)
+        except Exception:
+            pass
+    try:
+        import fitz
+        with fitz.open(path) as doc:
+            return "\f".join(pg.get_text() for pg in doc)
+    except Exception:
+        pass
+    print(f"NO_TEXT_LAYER PDF extraction failed ({err}); no pypdf/PyMuPDF "
+          "fallback available — route to OCR or record status=partial")
+    sys.exit(2)
 
 
 def main():
