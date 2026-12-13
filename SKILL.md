@@ -5,7 +5,7 @@ description: Turn a research paper into an editable academic presentation where 
 
 # Paper → Academic Slides — claim-evidence deck, verifiable per page
 
-**Version 1.0** (2026-12-11). A paper argues linearly for a reader who
+**Version 1.0.1** (2026-12-12). A paper argues linearly for a reader who
 can flip back; a deck argues one claim per slide for a listener who
 cannot. This skill does that structural rewrite — it does not slice
 paragraphs into bullets — and proves the result mechanically: outline
@@ -51,7 +51,10 @@ or polishing academic prose. Figures are cited and placed, not redrawn.
 
 ## Inputs to discover (Step 0 — never assume)
 
-1. Read `/input/case.json` and `task.md`. Record `case_id` verbatim.
+1. Read `/input/case.json` and `task.md`. Record `case_id` verbatim and
+   copy every `output_contract` field into `/app/work/contract.json`
+   (field name → value, or null to fill) — they must reappear in
+   `result.json` verbatim (Step 8).
 2. Find the actual material: paper PDF/text, template `.pptx`,
    starting deck, figure images, audience, duration, fixed slide
    count, language. Read the files; do not trust labels/filenames.
@@ -174,10 +177,13 @@ python3 scripts/assemble_result.py --case-id <case_id> \
   --outline-check /app/work/outline_check.json \
   --render-report /app/output/render/render_report.json \
   --deck deck.pptx --run-log /app/work/run_log.json \
+  --contract-fields /app/work/contract.json \
   --uncertainty "<each real uncertainty>" --out /app/output/result.json
 ```
 
-Status/metrics are computed from artifacts, never asserted. Copy
+Status/metrics are computed from artifacts, never asserted. Fill any
+null contract values with the real deliverable names before assembling;
+`--contract-fields` merges them in without overwriting computed fields. Copy
 `outline.json` to `/app/output/` too.
 
 ## Outputs (per case, in /app/output)
